@@ -20,7 +20,20 @@ import base64
 import requests
 import json
 
+"""Authentication helpers for Windstorm API access.
+
+This module exposes helpers to obtain an OAuth2 client_credentials
+access token for Windstorm (Keycloak) using credentials from the
+``env`` module.
+"""
+
 def login_windstorm_api():
+    """Request a Keycloak access token using client credentials.
+
+    Returns:
+        str: The bearer access token string.
+    """
+
     client_id = WINDSTORMAPICLIENT
     client_secret = WINDSTORMAPISECRET
 

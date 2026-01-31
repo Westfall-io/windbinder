@@ -18,7 +18,19 @@ from env import MINIOHOST, MINIOUSER, MINIOTOKEN
 
 from minio import Minio
 
+"""Simple Minio login helper.
+
+Provides a tiny wrapper that returns an authenticated Minio client
+using configuration from the environment module.
+"""
+
 def login_minio():
+    """Create and return a Minio client configured via `env`.
+
+    Returns:
+        minio.Minio: Authenticated Minio client instance.
+    """
+
     client = Minio(
         MINIOHOST, access_key=MINIOUSER, secret_key=MINIOTOKEN, secure=False,
     )

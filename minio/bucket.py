@@ -24,7 +24,25 @@ from minio.error import S3Error
 from minio.commonconfig import GOVERNANCE, Tags
 from minio.retention import Retention
 
+"""Minio helpers for archiving inputs/outputs and managing buckets.
+
+Provides utilities to normalize bucket names, download dependent
+outputs and create/upload archive objects with retention and tags.
+"""
+
 def parse_bucket_name(qualifiedName):
+    """Normalize a qualified name to a valid Minio bucket name.
+
+    Applies lowercasing, character replacements and enforces Minio's
+    length constraints.
+
+    Args:
+        qualifiedName (str): Original qualified name to convert.
+
+    Returns:
+        str: A sanitized bucket name.
+    """
+
     bucket = qualifiedName.lower().strip().replace('_', '-'). \
         replace("'", "").replace('"', "").replace("\\","").replace("/",""). \
         replace("::", ".").replace(" ","-")
@@ -37,6 +55,14 @@ def parse_bucket_name(qualifiedName):
     return bucket
 
 def download_dependent_output(client, action_prev, prev_thread_name):
+    """Download and unpack a prior thread's output archive into VOLUME.
+
+    Args:
+        client: Minio client instance.
+        action_prev (dict): Metadata for the previous action.
+        prev_thread_name (str): The name of the previous thread execution.
+    """
+
     bucket = parse_bucket_name(action_prev["qualifiedName"])
     print('Downloading and unzipping prior dependency output.')
     client.fget_object(bucket,"output-"+prev_thread_name+".zip", "output-"+prev_thread_name+".zip")
@@ -46,7 +72,16 @@ def download_dependent_output(client, action_prev, prev_thread_name):
     shutil.unpack_archive("output-"+prev_thread_name+".zip", VOLUME, "zip")
 
 def create_bucket(client, action, thread_name, name='input', tmp_location='tmp'):
-    # Make an archive of the input bucket
+    """Archive a temporary directory and upload it to Minio with retention.
+
+    Args:
+        client: Minio client instance.
+        action (dict): Action metadata containing ``qualifiedName``.
+        thread_name (str): Thread identifier used in the archive name.
+        name (str): Logical name of the archive (e.g., 'input' or 'output').
+        tmp_location (str): Directory to archive and upload.
+    """
+
     print('Making an archive for storage from directory: {}.'.format(tmp_location))
     fname = name+'-'+thread_name
 

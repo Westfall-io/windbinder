@@ -22,7 +22,25 @@ import requests
 
 from jinja2 import Template
 
+"""Thread workflow helpers for preparing and updating Windstorm threads.
+
+This module contains helpers used during thread execution to update
+status, resolve dependencies, render templates into the working
+volume and report verification results back to the Windstorm API.
+"""
+
 def update_thread_status(token, thread_execution_id, name):
+    """Update the status of a thread execution via the Windstorm API.
+
+    Args:
+        token (str): Bearer token for API authentication.
+        thread_execution_id: Identifier for the thread execution.
+        name (str): New status name to set.
+
+    Returns:
+        str: The thread name returned by the API, or empty string on failure.
+    """
+
     print('Using token: {}'.format(token))
     print('Updating thread execution {} status'.format(thread_execution_id))
     r = requests.put(
@@ -40,11 +58,26 @@ def update_thread_status(token, thread_execution_id, name):
     return thread_name
 
 def fix_null_issue(action):
+    """Convert string 'null' dependency to Python None for consistency."""
+
     if action['dependency'] == 'null':
         action['dependency'] = None
     return action
 
 def check_thread_dependency(action, prev_thread_name):
+    """Resolve if an action has a dependency and return the prior action.
+
+    If the action has no dependency this returns ``(action, None)``.
+
+    Args:
+        action (dict): Action metadata with possible ``dependency`` id.
+        prev_thread_name (str|None): Known previous thread name.
+
+    Returns:
+        tuple: ``(action, action_prev)`` where ``action_prev`` is the
+        previous action metadata or ``None`` if no dependency.
+    """
+
     print('Running workflow prep for action: {}--{}'.format(
         action['id'],action['qualifiedName']
     ))
@@ -90,7 +123,14 @@ def check_thread_dependency(action, prev_thread_name):
 ## TODO: This function should be replaced with sysml-windstorm and the data
 # from the API.
 def template_render(action):
-    ## Convert the dictionary
+    """Render Jinja2 templates found in the `artifact` directory.
+
+    The function extracts variable values from ``action['variables']`` and
+    renders every text file found under the checked-out `artifact`
+    repository into both the temporary ``tmp`` directory and the
+    configured ``VOLUME``.
+    """
+
     variables = action['variables'].copy()
     for var in variables:
         variables[var] = variables[var]['value']
@@ -131,6 +171,14 @@ def template_render(action):
                 f.write(template.render(digitalforge=digitalforge,**variables))
 
 def update_verification(token, vid, error):
+    """Notify Windstorm API that a verification passed or failed.
+
+    Args:
+        token (str): API bearer token.
+        vid: Verification identifier.
+        error (bool): True if an error occurred (verification failed).
+    """
+
     r = requests.put(
         WINDSTORMAPIHOST+"models/verifications/{}?verify={}".format(
             vid,
@@ -147,7 +195,11 @@ def update_verification(token, vid, error):
     return None
 
 def find_dependent_tasks_by_id(token, action):
-    # Check if this action has dependent tasks.
+    """Return dependent task metadata for an action by id.
+
+    If no dependency exists an empty string is returned.
+    """
+
     print('Checking if this action has dependent tasks.')
     r = requests.get(
         WINDSTORMAPIHOST+"models/threads/dependency/{}?validate=true".format(
@@ -167,7 +219,12 @@ def find_dependent_tasks_by_id(token, action):
     return r.json()['results'][0]
 
 def execute_dependent_thread(token, action, thread_name):
-    # Create a new thread
+    """Create and submit a dependent thread execution to Windrunner.
+
+    The function requests a new thread execution be created for the
+    provided action and then POSTs to the Windrunner host to start it.
+    """
+
     r = requests.put(
         WINDSTORMAPIHOST+"auth/add_thread/{}".format(
             action["id"]

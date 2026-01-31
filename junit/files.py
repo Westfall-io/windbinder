@@ -20,13 +20,27 @@ import os, shutil
 
 from junitparser import JUnitXml, Error, Failure
 
+"""Utilities for discovering and copying JUnit XML test reports.
+
+This module provides helpers to detect whether a file is a JUnit
+report, inspect test suites for errors, and copy identified reports
+to a temporary location for further processing.
+"""
+
 class JUnitErrorException(Exception):
     pass
 
 def check_is_junit(file):
-    # Check if this file is a junit.xml
+    """Check whether a file is a JUnit XML report and parse it.
 
-    # Get the extension
+    Args:
+        file (str): Path relative to `VOLUME` to the candidate file.
+
+    Returns:
+        tuple: ``(is_junit, xml)`` where ``is_junit`` is a bool and
+        ``xml`` is a parsed ``JUnitXml`` instance or an empty string.
+    """
+
     _, ext = os.path.splitext(file)
     if '.xml' == ext:
         # This might be a junit test
@@ -47,7 +61,12 @@ def check_is_junit(file):
 
 
 def handle_junit_case(case):
-    # Handle case
+    """Raise an exception if a JUnit test case contains an error/failure.
+
+    Args:
+        case: A junitparser case object.
+    """
+
     r = case.result
     if len(r) == 0:
         return
@@ -56,11 +75,21 @@ def handle_junit_case(case):
         raise JUnitErrorException
 
 def handle_junit_suite(suite):
-    # handle suites
+    """Inspect all cases in a test suite for errors."""
+
     for case in suite:
         handle_junit_case(case)
 
 def find_junit_errors(xml):
+    """Return True if any suite or case in the JUnit xml contains errors.
+
+    Args:
+        xml: Parsed ``JUnitXml`` object.
+
+    Returns:
+        bool: True if an error/failure was found, False otherwise.
+    """
+
     try:
         for suite in xml:
             handle_junit_suite(suite)
@@ -73,6 +102,13 @@ def find_junit_errors(xml):
     return False
 
 def find_junit(file):
+    """Check a file and return whether it contains JUnit test errors.
+
+    Returns:
+        None if the file is not a JUnit XML, otherwise a bool indicating
+        whether an error was found.
+    """
+
     check, xml = check_is_junit(file)
     if not check:
         return None
@@ -81,6 +117,12 @@ def find_junit(file):
     return error
 
 def copy_file(file):
+    """Copy a file from `VOLUME` to the temporary digitalforge directory.
+
+    Errors are logged and swallowed so the caller can continue processing
+    other files.
+    """
+
     try:
         shutil.copyfile(
             os.path.join(VOLUME, file),
@@ -93,7 +135,13 @@ def copy_file(file):
         return None
 
 def check_files(files):
-    error = None # All junit files didn't return an error
+    """Process a list of files, detect JUnit errors and copy files.
+
+    The first encountered JUnit file result is returned (None indicates
+    no JUnit files were found).
+    """
+
+    error = None
     for file in files:
         if error is None:
             # No junit has been found yet
