@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windbinder System Architecture - SysML v2 Model</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: linear-gradient(135deg, #fdf2f8 0%, #dfe9f3 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        nav a {
+            color: #0ea5e9;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        nav a:hover {
+            background: #0ea5e9;
+            color: white;
+        }
+
+        section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #0ea5e9;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #0ea5e9;
+        }
+
+        h3 {
+            color: #6366f1;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            color: #555;
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .diagram-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #e9ecef;
+        }
+
+        .mermaid {
+            text-align: center;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .component-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .component-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .component-card h4 {
+            color: #0ea5e9;
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th {
+            background: #0ea5e9;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        code {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', Monaco, monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid #334155;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #0ea5e9;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin: 5px 5px 5px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            nav ul {
+                flex-direction: column;
+            }
+
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌪️ Windbinder System Architecture</h1>
+            <p class="subtitle">SysML v2 Model, Architecture Diagrams & Deployment Design</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Version 1.0 | Westfall Inc. | AGPL-3.0 Licensed</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#sysml">SysML v2 Model</a></li>
+                <li><a href="#physical">Physical Architecture</a></li>
+                <li><a href="#functional">Functional Architecture</a></li>
+                <li><a href="#deployment">Deployment Design</a></li>
+                <li><a href="#components">Components</a></li>
+                <li><a href="#workflows">Workflows</a></li>
+            </ul>
+        </nav>
+
+        <section id="overview">
+            <h2>📋 System Overview</h2>
+            
+            <div class="info-box">
+                <strong>Windbinder</strong> is a helper module suite for the Windstorm/Windrunner workflow execution platform. It provides utilities for artifact management, template rendering, storage operations, and workflow orchestration.
+            </div>
+
+            <h3>Core Capabilities</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>🔄 Git Operations</h4>
+                    <p>Clone artifact repositories, initialize local repos, track changes</p>
+                    <span class="tag">git/clone.py</span>
+                    <span class="tag">git/repo.py</span>
+                </div>
+                <div class="component-card">
+                    <h4>🐳 Harbor Integration</h4>
+                    <p>Fetch container metadata, select platform-specific digests</p>
+                    <span class="tag">harbor/artifact.py</span>
+                </div>
+                <div class="component-card">
+                    <h4>💾 MinIO Storage</h4>
+                    <p>Archive inputs/outputs, manage retention, upload artifacts</p>
+                    <span class="tag">minio/bucket.py</span>
+                    <span class="tag">minio/login.py</span>
+                </div>
+                <div class="component-card">
+                    <h4>✅ JUnit Testing</h4>
+                    <p>Detect test reports, scan for errors, copy results</p>
+                    <span class="tag">junit/files.py</span>
+                </div>
+                <div class="component-card">
+                    <h4>🌐 Windstorm API</h4>
+                    <p>Update thread status, manage dependencies, submit tasks</p>
+                    <span class="tag">windstorm/thread.py</span>
+                </div>
+                <div class="component-card">
+                    <h4>🔐 Authentication</h4>
+                    <p>Keycloak OAuth2 client credentials flow</p>
+                    <span class="tag">windstorm/authentication.py</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="sysml">
+            <h2>🏗️ SysML v2 Model</h2>
+
+            <h3>Package Structure</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TD
+    Root[Windbinder System]
+    Root --> Git[Git Package]
+    Root --> Harbor[Harbor Package]
+    Root --> MinIO[MinIO Package]
+    Root --> JUnit[JUnit Package]
+    Root --> Windstorm[Windstorm Package]
+    
+    Git --> Clone[clone.py<br/>Clone Operations]
+    Git --> Repo[repo.py<br/>Repository Management]
+    
+    Harbor --> Artifact[artifact.py<br/>Artifact Registry]
+    
+    MinIO --> Bucket[bucket.py<br/>Bucket Management]
+    MinIO --> Login[login.py<br/>Client Authentication]
+    
+    JUnit --> Files[files.py<br/>Test Report Processing]
+    
+    Windstorm --> Thread[thread.py<br/>Workflow Orchestration]
+    Windstorm --> Auth[authentication.py<br/>Keycloak Integration]
+    
+    style Root fill:#0ea5e9,color:#fff
+    style Git fill:#10b981,color:#fff
+    style Harbor fill:#3b82f6,color:#fff
+    style MinIO fill:#f59e0b,color:#fff
+    style JUnit fill:#8b5cf6,color:#fff
+    style Windstorm fill:#ef4444,color:#fff
+                </div>
+            </div>
+
+            <h3>Block Definition Diagram</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+classDiagram
+    class WindbinderSystem {
+        +String VOLUME
+        +execute_workflow(action)
+        +manage_artifacts()
+    }
+    
+    class GitModule {
+        +String GITHOST
+        +String GITUSER
+        +String GITPASS
+        +clone(action) Repo
+        +init() Repo
+        +parse_repopath(path, ref) dict
+    }
+    
+    class HarborModule {
+        +String HARBORUSER
+        +String HARBORPASS
+        +get_artifact(url) dict
+        +get_linux_digest(data) str
+        +get_config(data) dict
+    }
+    
+    class MinIOModule {
+        +String MINIOHOST
+        +String MINIOUSER
+        +String MINIOTOKEN
+        +int MINIORETENTIONDAYS
+        +login_minio() Client
+        +create_bucket(client, action, name)
+        +download_dependent_output(client, action, name)
+    }
+    
+    class JUnitModule {
+        +check_is_junit(file) tuple
+        +find_junit_errors(xml) bool
+        +check_files(files) bool
+        +copy_file(file)
+    }
+    
+    class WindstormModule {
+        +String WINDSTORMAPIHOST
+        +String WINDRUNNERHOST
+        +update_thread_status(token, id, name)
+        +check_thread_dependency(action, name)
+        +template_render(action)
+        +update_verification(token, vid, error)
+        +execute_dependent_thread(token, action, name)
+    }
+    
+    class Action {
+        +int id
+        +String declaredName
+        +String qualifiedName
+        +Artifact artifact
+        +Container container
+        +dict variables
+        +int dependency
+    }
+    
+    WindbinderSystem --> GitModule
+    WindbinderSystem --> HarborModule
+    WindbinderSystem --> MinIOModule
+    WindbinderSystem --> JUnitModule
+    WindbinderSystem --> WindstormModule
+    WindstormModule --> Action
+    GitModule --> Action
+    MinIOModule --> Action
+                </div>
+            </div>
+
+            <h3>Internal Block Diagram - Data Flow</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+flowchart TB
+    subgraph External["External Systems"]
+        Git["Git Server<br/>(Artifact Repository)"]
+        Harbor["Harbor Registry<br/>(Container Images)"]
+        Keycloak["Keycloak<br/>(Authentication)"]
+        Windstorm["Windstorm API<br/>(Orchestration)"]
+        MinIO["MinIO<br/>(Object Storage)"]
+    end
+    
+    subgraph Windbinder["Windbinder System"]
+        Auth["Authentication Module"]
+        GitMod["Git Module"]
+        HarborMod["Harbor Module"]
+        JUnitMod["JUnit Module"]
+        MinIOMod["MinIO Module"]
+        ThreadMod["Thread Module"]
+        
+        ThreadMod --> GitMod
+        ThreadMod --> MinIOMod
+        ThreadMod --> JUnitMod
+    end
+    
+    Auth -.->|OAuth2 Token| Keycloak
+    GitMod -->|Clone Artifact| Git
+    HarborMod -->|Fetch Metadata| Harbor
+    MinIOMod -->|Upload/Download| MinIO
+    ThreadMod -->|Update Status| Windstorm
+    ThreadMod -->|Submit Tasks| Windstorm
+    Auth -.->|Token| ThreadMod
+    
+    style Windbinder fill:#e8eef5
+    style External fill:#fff3cd
+                </div>
+            </div>
+
+            <h3>Requirement Diagram</h3>
+            <div class="info-box">
+                <h4>System Requirements</h4>
+                <ul>
+                    <li><strong>REQ-001:</strong> System shall clone artifact repositories from configured Git server</li>
+                    <li><strong>REQ-002:</strong> System shall render Jinja2 templates with action variables</li>
+                    <li><strong>REQ-003:</strong> System shall archive and upload artifacts to MinIO with retention</li>
+                    <li><strong>REQ-004:</strong> System shall detect and report JUnit test failures</li>
+                    <li><strong>REQ-005:</strong> System shall update thread execution status via Windstorm API</li>
+                    <li><strong>REQ-006:</strong> System shall resolve and execute dependent workflows</li>
+                    <li><strong>REQ-007:</strong> System shall authenticate using Keycloak OAuth2</li>
+                    <li><strong>REQ-008:</strong> System shall fetch container metadata from Harbor registry</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="physical">
+            <h2>🖥️ Physical Architecture</h2>
+
+            <h3>System Component Diagram</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TB
+    subgraph Client["Client Layer"]
+        Runner["Windrunner<br/>(Workflow Runner)"]
+    end
+    
+    subgraph Application["Application Layer"]
+        WB["Windbinder<br/>Helper Modules"]
+        
+        subgraph Modules["Module Layer"]
+            Git["Git Module"]
+            Harbor["Harbor Module"]
+            MinIO["MinIO Module"]
+            JUnit["JUnit Module"]
+            Windstorm["Windstorm Module"]
+        end
+    end
+    
+    subgraph Infrastructure["Infrastructure Layer"]
+        GitServer["Git Server<br/>(Artifact Repo)"]
+        HarborReg["Harbor Registry<br/>(Containers)"]
+        MinIOStore["MinIO Storage<br/>(S3-Compatible)"]
+        KeycloakAuth["Keycloak<br/>(Auth Server)"]
+        WindstormAPI["Windstorm API<br/>(Orchestrator)"]
+    end
+    
+    subgraph Storage["Storage Layer"]
+        VolFS["Volume Filesystem<br/>(Working Directory)"]
+        TmpFS["Temp Filesystem<br/>(/tmp/digitalforge)"]
+    end
+    
+    Runner -->|Invoke| WB
+    WB --> Modules
+    
+    Git -->|HTTPS| GitServer
+    Harbor -->|HTTP/Basic Auth| HarborReg
+    MinIO -->|S3 API| MinIOStore
+    Windstorm -->|REST API| WindstormAPI
+    Windstorm -->|OAuth2| KeycloakAuth
+    
+    Modules --> VolFS
+    Modules --> TmpFS
+    
+    style Client fill:#0ea5e9,color:#fff
+    style Application fill:#10b981,color:#fff
+    style Infrastructure fill:#ef4444,color:#fff
+    style Storage fill:#f59e0b,color:#fff
+                </div>
+            </div>
+
+            <h3>Deployment Nodes</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Node</th>
+                        <th>Type</th>
+                        <th>Components</th>
+                        <th>Protocols</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Execution Container</strong></td>
+                        <td>Docker Container</td>
+                        <td>Windbinder modules, Python runtime, Git client</td>
+                        <td>Internal filesystem I/O</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Git Server</strong></td>
+                        <td>VCS Server</td>
+                        <td>Git repository hosting</td>
+                        <td>HTTPS, Git protocol</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Harbor Registry</strong></td>
+                        <td>Container Registry</td>
+                        <td>Docker image storage, metadata API</td>
+                        <td>HTTP/HTTPS, Basic Auth</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MinIO Server</strong></td>
+                        <td>Object Storage</td>
+                        <td>S3-compatible storage, retention policies</td>
+                        <td>S3 API (HTTP/HTTPS)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Keycloak Server</strong></td>
+                        <td>Auth Server</td>
+                        <td>OAuth2/OIDC provider, realm management</td>
+                        <td>HTTP/HTTPS, OAuth2</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Windstorm API</strong></td>
+                        <td>REST API Server</td>
+                        <td>Thread management, dependency resolution</td>
+                        <td>HTTP/HTTPS, REST, Bearer token</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Network Communication Diagram</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    participant Runner as Windrunner
+    participant WB as Windbinder
+    participant KC as Keycloak
+    participant WS as Windstorm API
+    participant Git as Git Server
+    participant Harbor as Harbor Registry
+    participant MinIO as MinIO Storage
+    
+    Runner->>WB: execute_workflow(action)
+    WB->>KC: POST /auth/realms/{realm}/protocol/openid-connect/token
+    KC-->>WB: access_token
+    
+    WB->>WS: GET /models/threads/thread/{id}
+    WS-->>WB: action metadata
+    
+    WB->>Git: git clone https://{host}/{org}/{repo}
+    Git-->>WB: artifact files
+    
+    WB->>Harbor: GET /api/v2.0/projects/{project}/repositories/{repo}/artifacts/{tag}
+    Harbor-->>WB: artifact metadata + digest
+    
+    WB->>WB: render_templates(action.variables)
+    WB->>WB: execute_container()
+    WB->>WB: check_junit_reports()
+    
+    WB->>MinIO: PUT /{bucket}/{object} + retention
+    MinIO-->>WB: upload success
+    
+    WB->>WS: PUT /auth/update_thread/{id} status=complete
+    WS-->>WB: confirmation
+    
+    WB->>WS: POST {windrunner_host} (dependent thread)
+    WS-->>WB: submission confirmed
+                </div>
+            </div>
+        </section>
+
+        <section id="functional">
+            <h2>⚙️ Functional Architecture</h2>
+
+            <h3>Use Case Diagram</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph LR
+    subgraph Actors
+        Runner["Windrunner<br/>(System)"]
+        Admin["System Admin"]
+    end
+    
+    subgraph UseCases["Windbinder Use Cases"]
+        UC1["Execute Workflow Thread"]
+        UC2["Clone Artifact Repository"]
+        UC3["Render Templates"]
+        UC4["Archive & Upload Artifacts"]
+        UC5["Validate JUnit Tests"]
+        UC6["Update Thread Status"]
+        UC7["Resolve Dependencies"]
+        UC8["Submit Dependent Tasks"]
+        UC9["Authenticate via OAuth2"]
+    end
+    
+    Runner --> UC1
+    UC1 --> UC2
+    UC1 --> UC3
+    UC1 --> UC4
+    UC1 --> UC5
+    UC1 --> UC6
+    UC1 --> UC7
+    UC1 --> UC8
+    UC1 --> UC9
+    
+    Admin -.->|Configure| UC1
+    
+    style Runner fill:#0ea5e9,color:#fff
+    style Admin fill:#10b981,color:#fff
+                </div>
+            </div>
+
+            <h3>Activity Diagram - Workflow Execution</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+flowchart TD
+    Start([Receive Action]) --> Auth[Authenticate to Keycloak]
+    Auth --> GetToken[Obtain Bearer Token]
+    GetToken --> CheckDep{Has Dependency?}
+    
+    CheckDep -->|Yes| FetchDep[Fetch Dependency Metadata]
+    CheckDep -->|No| Clone
+    
+    FetchDep --> GetPrevOutput[Download Previous Output from MinIO]
+    GetPrevOutput --> Clone[Clone Artifact Repository]
+    
+    Clone --> InitRepo[Initialize Git Repo in VOLUME]
+    InitRepo --> Render[Render Jinja2 Templates]
+    Render --> UpdateStatus1[Update Thread Status: Processing]
+    
+    UpdateStatus1 --> Execute[Execute Container/Scripts]
+    Execute --> CheckJUnit{JUnit Reports Found?}
+    
+    CheckJUnit -->|Yes| ValidateTests[Validate Test Results]
+    CheckJUnit -->|No| Archive
+    
+    ValidateTests --> TestPass{Tests Passed?}
+    TestPass -->|No| UpdateVerify1[Update Verification: Failed]
+    TestPass -->|Yes| UpdateVerify2[Update Verification: Passed]
+    
+    UpdateVerify1 --> Archive
+    UpdateVerify2 --> Archive[Archive Output Directory]
+    
+    Archive --> Upload[Upload to MinIO with Retention]
+    Upload --> UpdateStatus2[Update Thread Status: Complete]
+    
+    UpdateStatus2 --> FindDeps{Has Dependent Tasks?}
+    FindDeps -->|Yes| SubmitDeps[Submit Dependent Threads]
+    FindDeps -->|No| End
+    
+    SubmitDeps --> End([Workflow Complete])
+    
+    style Start fill:#10b981,color:#fff
+    style End fill:#10b981,color:#fff
+    style TestPass fill:#ef4444,color:#fff
+    style CheckDep fill:#3b82f6,color:#fff
+    style FindDeps fill:#3b82f6,color:#fff
+                </div>
+            </div>
+
+            <h3>State Machine - Thread Execution</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+stateDiagram-v2
+    [*] --> Pending: Thread Created
+    
+    Pending --> Authenticating: Start Execution
+    Authenticating --> Fetching: Token Acquired
+    Authenticating --> Failed: Auth Error
+    
+    Fetching --> Cloning: Dependencies Retrieved
+    Fetching --> Cloning: No Dependencies
+    Fetching --> Failed: Fetch Error
+    
+    Cloning --> Rendering: Artifact Cloned
+    Cloning --> Failed: Clone Error
+    
+    Rendering --> Processing: Templates Rendered
+    Rendering --> Failed: Render Error
+    
+    Processing --> Validating: Execution Complete
+    Processing --> Failed: Execution Error
+    
+    Validating --> Archiving: Tests Passed
+    Validating --> ArchivingWithError: Tests Failed
+    Validating --> Archiving: No Tests
+    
+    Archiving --> Uploading: Archive Created
+    ArchivingWithError --> Uploading: Archive Created
+    
+    Uploading --> Complete: Upload Success
+    Uploading --> Failed: Upload Error
+    
+    Complete --> SubmittingDependents: Has Dependents
+    Complete --> [*]: No Dependents
+    
+    SubmittingDependents --> [*]: Submitted
+    SubmittingDependents --> PartialFailure: Some Failed
+    
+    Failed --> [*]
+    PartialFailure --> [*]
+    
+    note right of Authenticating
+        OAuth2 client credentials
+        grant with Keycloak
+    end note
+    
+    note right of Processing
+        Container execution with
+        rendered artifacts
+    end note
+                </div>
+            </div>
+        </section>
+
+        <section id="deployment">
+            <h2>🚀 Deployment Design</h2>
+
+            <h3>Container Deployment Architecture</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph TB
+    subgraph K8s["Kubernetes Cluster / Container Runtime"]
+        subgraph Namespace["windbinder-ns"]
+            subgraph Pod["Execution Pod"]
+                Container["Windbinder Container<br/>Python 3.x Runtime"]
+                
+                subgraph Volumes
+                    WorkVol["Work Volume<br/>(VOLUME mount)"]
+                    TmpVol["Temp Volume<br/>(/tmp/digitalforge)"]
+                    ArtifactVol["Artifact Volume<br/>(./artifact)"]
+                end
+            end
+        end
+    end
+    
+    subgraph External["External Services"]
+        GitSvc["Git Service<br/>gitea/gitlab/github"]
+        HarborSvc["Harbor Service<br/>core.harbor.domain"]
+        MinIOSvc["MinIO Service<br/>minio.domain"]
+        KeycloakSvc["Keycloak Service<br/>keycloak.domain"]
+        WindstormSvc["Windstorm API<br/>windstorm.domain"]
+    end
+    
+    Container --> WorkVol
+    Container --> TmpVol
+    Container --> ArtifactVol
+    
+    Container -.->|HTTPS| GitSvc
+    Container -.->|HTTP/HTTPS| HarborSvc
+    Container -.->|S3 API| MinIOSvc
+    Container -.->|OAuth2| KeycloakSvc
+    Container -.->|REST| WindstormSvc
+    
+    style K8s fill:#e8eef5
+    style Namespace fill:#f0f4f8
+    style Pod fill:#fff
+    style External fill:#fff3cd
+                </div>
+            </div>
+
+            <h3>Environment Configuration</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Purpose</th>
+                        <th>Example</th>
+                        <th>Module</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GITHOST</code></td>
+                        <td>Git server hostname</td>
+                        <td>git.company.io</td>
+                        <td>git/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>GITUSER</code></td>
+                        <td>Git authentication username</td>
+                        <td>windbinder-bot</td>
+                        <td>git/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>GITPASS</code></td>
+                        <td>Git authentication password/token</td>
+                        <td>ghp_xxxxxxxxxxxx</td>
+                        <td>git/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>HARBORUSER</code></td>
+                        <td>Harbor registry username</td>
+                        <td>admin</td>
+                        <td>harbor/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>HARBORPASS</code></td>
+                        <td>Harbor registry password</td>
+                        <td>Harbor12345</td>
+                        <td>harbor/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>MINIOHOST</code></td>
+                        <td>MinIO server endpoint</td>
+                        <td>minio.company.io:9000</td>
+                        <td>minio/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>MINIOUSER</code></td>
+                        <td>MinIO access key</td>
+                        <td>minioadmin</td>
+                        <td>minio/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>MINIOTOKEN</code></td>
+                        <td>MinIO secret key</td>
+                        <td>minioadmin123</td>
+                        <td>minio/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>MINIORETENTIONDAYS</code></td>
+                        <td>Object retention period</td>
+                        <td>90</td>
+                        <td>minio/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>KEYCLOAKHOST</code></td>
+                        <td>Keycloak server URL</td>
+                        <td>https://keycloak.company.io</td>
+                        <td>windstorm/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>KEYCLOAKREALM</code></td>
+                        <td>Keycloak realm name</td>
+                        <td>windstorm</td>
+                        <td>windstorm/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>WINDSTORMAPICLIENT</code></td>
+                        <td>OAuth2 client ID</td>
+                        <td>windstorm-api</td>
+                        <td>windstorm/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>WINDSTORMAPISECRET</code></td>
+                        <td>OAuth2 client secret</td>
+                        <td>xxxxxxxx-xxxx-xxxx</td>
+                        <td>windstorm/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>WINDSTORMAPIHOST</code></td>
+                        <td>Windstorm API base URL</td>
+                        <td>https://windstorm.company.io/api/</td>
+                        <td>windstorm/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>WINDRUNNERHOST</code></td>
+                        <td>Windrunner webhook URL</td>
+                        <td>https://windrunner.company.io/webhook</td>
+                        <td>windstorm/*</td>
+                    </tr>
+                    <tr>
+                        <td><code>VOLUME</code></td>
+                        <td>Working directory path</td>
+                        <td>/workspace</td>
+                        <td>git/*, windstorm/*, minio/*</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Kubernetes Deployment Manifest</h3>
+            <pre style="background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.6;"><code style="background: transparent; color: inherit; padding: 0;">apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: windbinder-config
+  namespace: windbinder-ns
+data:
+  GITHOST: "git.company.io"
+  HARBORUSER: "admin"
+  MINIOHOST: "minio.company.io:9000"
+  MINIORETENTIONDAYS: "90"
+  KEYCLOAKHOST: "https://keycloak.company.io"
+  KEYCLOAKREALM: "windstorm"
+  WINDSTORMAPICLIENT: "windstorm-api"
+  WINDSTORMAPIHOST: "https://windstorm.company.io/api/"
+  WINDRUNNERHOST: "https://windrunner.company.io/webhook"
+  VOLUME: "/workspace"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: windbinder-secrets
+  namespace: windbinder-ns
+type: Opaque
+stringData:
+  GITUSER: "windbinder-bot"
+  GITPASS: "your-git-token"
+  HARBORPASS: "your-harbor-password"
+  MINIOUSER: "minioadmin"
+  MINIOTOKEN: "your-minio-secret"
+  WINDSTORMAPISECRET: "your-oauth2-secret"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: windbinder-runner
+  namespace: windbinder-ns
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: windbinder
+  template:
+    metadata:
+      labels:
+        app: windbinder
+    spec:
+      containers:
+      - name: windbinder
+        image: windbinder:latest
+        envFrom:
+        - configMapRef:
+            name: windbinder-config
+        - secretRef:
+            name: windbinder-secrets
+        volumeMounts:
+        - name: workspace
+          mountPath: /workspace
+        - name: temp
+          mountPath: /tmp/digitalforge
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+      volumes:
+      - name: workspace
+        emptyDir: {}
+      - name: temp
+        emptyDir: {}</code></pre>
+
+            <h3>Docker Compose Deployment</h3>
+            <pre style="background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.6;"><code style="background: transparent; color: inherit; padding: 0;">version: '3.8'
+
+services:
+  windbinder:
+    build: .
+    image: windbinder:latest
+    environment:
+      - GITHOST=git.company.io
+      - GITUSER=${GIT_USER}
+      - GITPASS=${GIT_PASS}
+      - HARBORUSER=${HARBOR_USER}
+      - HARBORPASS=${HARBOR_PASS}
+      - MINIOHOST=minio:9000
+      - MINIOUSER=${MINIO_USER}
+      - MINIOTOKEN=${MINIO_TOKEN}
+      - MINIORETENTIONDAYS=90
+      - KEYCLOAKHOST=http://keycloak:8080
+      - KEYCLOAKREALM=windstorm
+      - WINDSTORMAPICLIENT=windstorm-api
+      - WINDSTORMAPISECRET=${WINDSTORM_SECRET}
+      - WINDSTORMAPIHOST=http://windstorm-api:8000/api/
+      - WINDRUNNERHOST=http://windrunner:8080/webhook
+      - VOLUME=/workspace
+    volumes:
+      - workspace:/workspace
+      - temp:/tmp/digitalforge
+    networks:
+      - windbinder-net
+    depends_on:
+      - minio
+      - keycloak
+      - windstorm-api
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_TOKEN}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - windbinder-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASS}
+    command: start-dev
+    ports:
+      - "8080:8080"
+    networks:
+      - windbinder-net
+
+volumes:
+  workspace:
+  temp:
+  minio-data:
+
+networks:
+  windbinder-net:
+    driver: bridge</code></pre>
+        </section>
+
+        <section id="components">
+            <h2>🧩 Component Details</h2>
+
+            <h3>Git Module Components</h3>
+            <div class="component-card">
+                <h4>clone.py - Artifact Repository Cloning</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Parse repository paths (org/repo format)</li>
+                    <li>Clone remote Git repositories via HTTPS</li>
+                    <li>Checkout specific branches/tags</li>
+                    <li>Initialize local Git repositories</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>parse_repopath(repopath, ref) → dict</code></li>
+                    <li><code>clone(action) → git.Repo</code></li>
+                    <li><code>init() → git.Repo</code></li>
+                </ul>
+                <p><strong>Dependencies:</strong> GitPython, env configuration</p>
+            </div>
+
+            <div class="component-card">
+                <h4>repo.py - Repository Management</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Inspect repository tree structure</li>
+                    <li>Stage files for commit</li>
+                    <li>Track changes since HEAD</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>list_changed_files(repo) → list</code></li>
+                    <li><code>stage_all(repo)</code></li>
+                </ul>
+            </div>
+
+            <h3>Harbor Module Components</h3>
+            <div class="component-card">
+                <h4>artifact.py - Container Artifact Management</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Fetch artifact metadata from Harbor API</li>
+                    <li>Select platform-specific digests (linux/amd64)</li>
+                    <li>Extract container configuration</li>
+                    <li>Handle authentication via HTTP Basic Auth</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>get_artifact(url) → dict</code></li>
+                    <li><code>get_linux_digest(data) → str</code></li>
+                    <li><code>get_config(data) → dict</code></li>
+                </ul>
+                <p><strong>API Endpoint:</strong> Harbor V2 API</p>
+            </div>
+
+            <h3>MinIO Module Components</h3>
+            <div class="component-card">
+                <h4>bucket.py - Object Storage Management</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Normalize bucket names for S3 compliance</li>
+                    <li>Create ZIP archives of working directories</li>
+                    <li>Upload artifacts with retention policies</li>
+                    <li>Download dependent thread outputs</li>
+                    <li>Tag objects by type (input/output)</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>parse_bucket_name(qualifiedName) → str</code></li>
+                    <li><code>create_bucket(client, action, thread_name, name)</code></li>
+                    <li><code>download_dependent_output(client, action_prev, name)</code></li>
+                </ul>
+                <p><strong>Retention:</strong> GOVERNANCE mode with configurable days</p>
+            </div>
+
+            <div class="component-card">
+                <h4>login.py - MinIO Client Authentication</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Create authenticated MinIO client instances</li>
+                    <li>Configure connection parameters</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>login_minio() → Minio</code></li>
+                </ul>
+            </div>
+
+            <h3>JUnit Module Components</h3>
+            <div class="component-card">
+                <h4>files.py - Test Report Processing</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Detect JUnit XML report files</li>
+                    <li>Parse test results with junitparser</li>
+                    <li>Scan for errors and failures</li>
+                    <li>Copy reports to /tmp/digitalforge</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>check_is_junit(file) → (bool, xml)</code></li>
+                    <li><code>find_junit_errors(xml) → bool</code></li>
+                    <li><code>check_files(files) → bool|None</code></li>
+                    <li><code>copy_file(file)</code></li>
+                </ul>
+                <p><strong>Error Detection:</strong> Checks for Error and Failure test results</p>
+            </div>
+
+            <h3>Windstorm Module Components</h3>
+            <div class="component-card">
+                <h4>thread.py - Workflow Orchestration</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Update thread execution status</li>
+                    <li>Resolve thread dependencies</li>
+                    <li>Render Jinja2 templates with variables</li>
+                    <li>Update verification results</li>
+                    <li>Submit dependent thread executions</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>update_thread_status(token, thread_execution_id, name) → str</code></li>
+                    <li><code>check_thread_dependency(action, prev_thread_name) → (action, action_prev)</code></li>
+                    <li><code>template_render(action)</code></li>
+                    <li><code>update_verification(token, vid, error)</code></li>
+                    <li><code>execute_dependent_thread(token, action, thread_name)</code></li>
+                </ul>
+                <p><strong>Template Functions:</strong> digitalforge(), windstorm() for variable access</p>
+            </div>
+
+            <div class="component-card">
+                <h4>authentication.py - OAuth2 Authentication</h4>
+                <p><strong>Responsibilities:</strong></p>
+                <ul>
+                    <li>Authenticate with Keycloak using client credentials</li>
+                    <li>Obtain Bearer tokens for API access</li>
+                </ul>
+                <p><strong>Key Functions:</strong></p>
+                <ul>
+                    <li><code>get_token() → str</code></li>
+                </ul>
+                <p><strong>OAuth2 Flow:</strong> Client Credentials Grant</p>
+            </div>
+        </section>
+
+        <section id="workflows">
+            <h2>🔄 Workflow Patterns</h2>
+
+            <h3>Standard Execution Workflow</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant WR as Windrunner
+    participant WB as Windbinder
+    participant KC as Keycloak
+    participant WS as Windstorm API
+    participant GIT as Git Server
+    participant MinIO as MinIO
+    
+    WR->>WB: POST /execute (action, thread_id)
+    
+    Note over WB: Authentication Phase
+    WB->>KC: POST /token (client_credentials)
+    KC-->>WB: Bearer Token
+    
+    Note over WB: Dependency Resolution
+    WB->>WS: GET /thread/{dependency_id}
+    WS-->>WB: Previous Action Metadata
+    WB->>MinIO: GET /{bucket}/output-{prev_name}.zip
+    MinIO-->>WB: Previous Output Archive
+    WB->>WB: Unpack to VOLUME
+    
+    Note over WB: Artifact Preparation
+    WB->>GIT: git clone {org}/{repo}@{ref}
+    GIT-->>WB: Artifact Repository
+    WB->>WB: git init VOLUME
+    WB->>WB: Render Templates (Jinja2)
+    
+    Note over WB: Status Update
+    WB->>WS: PUT /update_thread/{id} status=processing
+    WS-->>WB: Confirmed
+    
+    Note over WB: Execution Phase
+    WB->>WB: Execute Container Workload
+    WB->>WB: Scan for JUnit Reports
+    
+    alt JUnit Tests Found
+        WB->>WB: Parse JUnit XML
+        alt Tests Failed
+            WB->>WS: PUT /verifications/{vid}?verify=false
+        else Tests Passed
+            WB->>WS: PUT /verifications/{vid}?verify=true
+        end
+    end
+    
+    Note over WB: Archival Phase
+    WB->>WB: Create Archive (tmp → zip)
+    WB->>MinIO: PUT /{bucket}/input-{name}.zip + retention
+    MinIO-->>WB: Upload Confirmed
+    WB->>MinIO: PUT /{bucket}/output-{name}.zip + retention
+    MinIO-->>WB: Upload Confirmed
+    
+    Note over WB: Completion
+    WB->>WS: PUT /update_thread/{id} status=complete
+    WS-->>WB: Confirmed
+    
+    Note over WB: Dependent Task Submission
+    WB->>WS: GET /dependency/{id}
+    alt Has Dependents
+        WS-->>WB: Dependent Action
+        WB->>WS: PUT /add_thread/{dep_id}
+        WS-->>WB: New Thread Execution ID
+        WB->>WR: POST /webhook (dependent_thread)
+        WR-->>WB: Submitted
+    end
+    
+    WB-->>WR: Execution Complete
+                </div>
+            </div>
+
+            <h3>Error Handling Patterns</h3>
+            <div class="warning-box">
+                <h4>⚠️ Error Scenarios and Handling</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Error Type</th>
+                            <th>Detection</th>
+                            <th>Handling</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Authentication Failure</strong></td>
+                            <td>Keycloak returns 401/403</td>
+                            <td>Raise exception, halt execution</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Git Clone Failure</strong></td>
+                            <td>git.Repo.clone_from() exception</td>
+                            <td>Log error, update thread status to failed</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Harbor API Error</strong></td>
+                            <td>HTTP status ≠ 200</td>
+                            <td>Raise NotImplementedError with status code</td>
+                        </tr>
+                        <tr>
+                            <td><strong>JUnit Test Failure</strong></td>
+                            <td>Error/Failure in parsed XML</td>
+                            <td>Update verification status, continue archival</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MinIO Upload Failure</strong></td>
+                            <td>S3Error exception</td>
+                            <td>Log error, do not update thread to complete</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Template Render Error</strong></td>
+                            <td>Jinja2 exception or UnicodeDecodeError</td>
+                            <td>Skip non-text files, log warning for text files</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Dependency Not Found</strong></td>
+                            <td>Windstorm API returns empty results</td>
+                            <td>Raise NotImplementedError with API response</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Data Flow Pattern</h3>
+            <div class="diagram-container">
+                <div class="mermaid">
+graph LR
+    subgraph Input["Input Sources"]
+        Action["Action<br/>Metadata"]
+        Artifact["Git<br/>Artifact"]
+        PrevOut["Previous<br/>Output"]
+        Container["Container<br/>Config"]
+    end
+    
+    subgraph Processing["Processing Layer"]
+        Clone["Clone &<br/>Initialize"]
+        Render["Template<br/>Rendering"]
+        Execute["Container<br/>Execution"]
+        Validate["JUnit<br/>Validation"]
+    end
+    
+    subgraph Output["Output Destinations"]
+        WorkDir["Working<br/>Directory"]
+        InputZip["Input<br/>Archive"]
+        OutputZip["Output<br/>Archive"]
+        Status["Thread<br/>Status"]
+        Verify["Verification<br/>Result"]
+    end
+    
+    Action --> Clone
+    Artifact --> Clone
+    PrevOut --> Clone
+    Container --> Execute
+    
+    Clone --> Render
+    Render --> WorkDir
+    Render --> Execute
+    
+    Execute --> Validate
+    
+    WorkDir --> InputZip
+    WorkDir --> OutputZip
+    Validate --> Verify
+    Execute --> Status
+    
+    InputZip --> MinIO[(MinIO)]
+    OutputZip --> MinIO
+    Status --> Windstorm[(Windstorm)]
+    Verify --> Windstorm
+    
+    style Input fill:#10b981,color:#fff
+    style Processing fill:#0ea5e9,color:#fff
+    style Output fill:#ef4444,color:#fff
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p><strong>Windbinder System Architecture Documentation</strong></p>
+            <p>Copyright © 2023-2024 Westfall Inc. | Licensed under GNU Affero General Public License v3.0</p>
+            <p>Generated: February 2026 | SysML v2 Compliant</p>
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                primaryColor: '#0ea5e9',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#6366f1',
+                lineColor: '#0ea5e9',
+                secondaryColor: '#10b981',
+                tertiaryColor: '#f59e0b',
+                noteBkgColor: '#fef3c7',
+                noteTextColor: '#1e293b',
+                noteBorderColor: '#f59e0b',
+                classText: '#1e293b',
+                fontSize: '14px'
+            },
+            flowchart: {
+                curve: 'basis',
+                padding: 20
+            },
+            sequence: {
+                actorMargin: 50,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35
+            }
+        });
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>
